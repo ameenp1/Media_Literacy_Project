@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Media Literacy Study</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Georgia, 'Times New Roman', serif;
+      background: #f5f5f0;
+      color: #222;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    .container {
+      max-width: 680px;
+      width: 100%;
+    }
+    h1 { font-size: 1.6rem; margin-bottom: 8px; }
+    h2 { font-size: 1.2rem; margin-bottom: 12px; font-weight: 600; }
+    p { line-height: 1.6; margin-bottom: 12px; font-size: 0.95rem; }
+    .section { display: none; }
+    .section.active { display: block; }
+    label { display: block; margin-bottom: 6px; font-size: 0.9rem; }
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+    textarea { resize: vertical; min-height: 70px; }
+    .likert-group { margin-bottom: 20px; }
+    .likert-group p { font-weight: 600; margin-bottom: 8px; }
+    .likert-options {
+      display: flex;
+      gap: 0;
+      justify-content: space-between;
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .likert-options label {
+      flex: 1;
+      text-align: center;
+      padding: 10px 4px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      border-right: 1px solid #eee;
+      margin: 0;
+      transition: background 0.15s;
+    }
+    .likert-options label:last-child { border-right: none; }
+    .likert-options input { display: none; }
+    .likert-options label:hover { background: #e8e8e0; }
+    .likert-options input:checked + span {
+      display: block;
+      background: #333;
+      color: #fff;
+      margin: -10px -4px;
+      padding: 10px 4px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 12px 32px;
+      background: #333;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .btn:hover { background: #555; }
+    .btn:disabled { background: #aaa; cursor: not-allowed; }
+    .headline-card {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .headline-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+    .headline-card .excerpt {
+      font-size: 0.88rem;
+      color: #555;
+      line-height: 1.5;
+      margin-bottom: 0;
+    }
+    .progress {
+      font-size: 0.8rem;
+      color: #888;
+      margin-bottom: 12px;
+    }
+    .accuracy-buttons {
+      display: flex;
+      gap: 0;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .accuracy-buttons label {
+      flex: 1;
+      text-align: center;
+      padding: 10px 4px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      border-right: 1px solid #eee;
+      margin: 0;
+      transition: background 0.15s;
+    }
+    .accuracy-buttons label:last-child { border-right: none; }
+    .accuracy-buttons input { display: none; }
+    .accuracy-buttons label:hover { background: #e8e8e0; }
+    .accuracy-buttons input:checked + span {
+      display: block;
+      background: #333;
+      color: #fff;
+      margin: -10px -4px;
+      padding: 10px 4px;
+    }
+    .tf-buttons {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .tf-buttons label {
+      flex: 1;
+      text-align: center;
+      padding: 12px;
+      border: 2px solid #ccc;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: all 0.15s;
+      margin: 0;
+    }
+    .tf-buttons input { display: none; }
+    .tf-buttons input:checked + span {
+      display: block;
+      margin: -12px;
+      padding: 12px;
+      border-radius: 2px;
+    }
+    .tf-buttons .true-label input:checked + span {
+      background: #2a7d2a;
+      color: #fff;
+    }
+    .tf-buttons .false-label input:checked + span {
+      background: #b22222;
+      color: #fff;
+    }
+    .tf-buttons label:hover { border-color: #999; }
+    .divider {
+      border: none;
+      border-top: 1px solid #ddd;
+      margin: 24px 0;
+    }
+    .results-box {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .results-box h3 { margin-bottom: 8px; }
+    .stat { margin-bottom: 4px; font-size: 0.9rem; }
+    .error { color: #b22222; font-size: 0.85rem; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- SECTION 0: WELCOME -->
+    <div class="section active" id="sec-welcome">
+      <h1>Media Literacy Research Study</h1>
+      <p>Thank you for participating in this study on how people evaluate news headlines. The task will take approximately 15–20 minutes.</p>
+      <p>You will be asked to share some initial opinions, evaluate 6 news headlines, and answer a few reflection questions at the end. There are no right or wrong answers — we are interested in your honest reasoning.</p>
+      <p><strong>Your responses are anonymous.</strong> A participant ID will be assigned to your data.</p>
+      <hr class="divider">
+      <label for="pid"><strong>Enter your Participant ID</strong> (assigned by the researcher):</label>
+      <input type="text" id="pid" placeholder="e.g. P01">
+      <div id="pid-error" class="error" style="display:none;">Please enter a participant ID.</div>
+      <button class="btn" onclick="startSurvey()">Begin Study</button>
+    </div>
+
+    <!-- SECTION 1: PRIOR BELIEFS -->
+    <div class="section" id="sec-beliefs">
+      <h2>Part 1 of 3 — Background Questions</h2>
+      <p>Please answer the following questions honestly. There are no right or wrong answers.</p>
+      <hr class="divider">
+
+      <div class="likert-group">
+        <p>How would you rate your own ability to detect misinformation online?</p>
+        <div class="likert-options">
+          <label><input type="radio" name="selfrated" value="1"><span>1 — Very poor</span></label>
+          <label><input type="radio" name="selfrated" value="2"><span>2 — Below average</span></label>
+          <label><input type="radio" name="selfrated" value="3"><span>3 — Average</span></label>
+          <label><input type="radio" name="selfrated" value="4"><span>4 — Above average</span></label>
+          <label><input type="radio" name="selfrated" value="5"><span>5 — Excellent</span></label>
+        </div>
+      </div>
+
+      <div class="likert-group">
+        <p>Have you received any formal media literacy training (a class, workshop, or course)?</p>
+        <div class="likert-options">
+          <label><input type="radio" name="training" value="none"><span>No training</span></label>
+          <label><input type="radio" name="training" value="informal"><span>Some informal exposure</span></label>
+          <label><input type="radio" name="training" value="formal"><span>Yes, a formal course or workshop</span></label>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <p><strong>Please indicate your level of agreement with the following statements.</strong></p>
+
+      <div class="likert-group">
+        <p>1. The government should increase regulations on social media platforms to protect minors.</p>
+        <div class="likert-options">
+          <label><input type="radio" name="belief1" value="1"><span>Strongly disagree</span></label>
+          <label><input type="radio" name="belief1" value="2"><span>Disagree</span></label>
+          <label><input type="radio" name="belief1" value="3"><span>Neutral</span></label>
+          <label><input type="radio" name="belief1" value="4"><span>Agree</span></label>
+          <label><input type="radio" name="belief1" value="5"><span>Strongly agree</span></label>
+        </div>
+      </div>
+
+      <div class="likert-group">
+        <p>2. Colleges should not consider race or ethnicity in admissions decisions.</p>
+        <div class="likert-options">
+          <label><input type="radio" name="belief2" value="1"><span>Strongly disagree</span></label>
+          <label><input type="radio" name="belief2" value="2"><span>Disagree</span></label>
+          <label><input type="radio" name="belief2" value="3"><span>Neutral</span></label>
+          <label><input type="radio" name="belief2" value="4"><span>Agree</span></label>
+          <label><input type="radio" name="belief2" value="5"><span>Strongly agree</span></label>
+        </div>
+      </div>
+
+      <div class="likert-group">
+        <p>3. AI tools like ChatGPT should be allowed in school assignments.</p>
+        <div class="likert-options">
+          <label><input type="radio" name="belief3" value="1"><span>Strongly disagree</span></label>
+          <label><input type="radio" name="belief3" value="2"><span>Disagree</span></label>
+          <label><input type="radio" name="belief3" value="3"><span>Neutral</span></label>
+          <label><input type="radio" name="belief3" value="4"><span>Agree</span></label>
+          <label><input type="radio" name="belief3" value="5"><span>Strongly agree</span></label>
+        </div>
+      </div>
+
+      <div class="likert-group">
+        <p>4. Climate change requires immediate, large-scale government action.</p>
+        <div class="likert-options">
+          <label><input type="radio" name="belief4" value="1"><span>Strongly disagree</span></label>
+          <label><input type="radio" name="belief4" value="2"><span>Disagree</span></label>
+          <label><input type="radio" name="belief4" value="3"><span>Neutral</span></label>
+          <label><input type="radio" name="belief4" value="4"><span>Agree</span></label>
+          <label><input type="radio" name="belief4" value="5"><span>Strongly agree</span></label>
+        </div>
+      </div>
+
+      <div id="beliefs-error" class="error" style="display:none;">Please answer all questions before continuing.</div>
+      <button class="btn" onclick="startHeadlines()">Continue to Headlines</button>
+    </div>
+
+    <!-- SECTION 2: HEADLINE EVALUATION -->
+    <div class="section" id="sec-headline">
+      <h2>Part 2 of 3 — Headline Evaluation</h2>
+      <p class="progress" id="headline-progress">Headline 1 of 8</p>
+
+      <div class="headline-card">
+        <h3 id="headline-title"></h3>
+        <p class="excerpt" id="headline-excerpt"></p>
+      </div>
+
+      <label><strong>How likely is this headline to be accurate?</strong></label>
+      <div class="accuracy-buttons" id="accuracy-group">
+        <label><input type="radio" name="accuracy" value="1"><span>1 — Very unlikely</span></label>
+        <label><input type="radio" name="accuracy" value="2"><span>2 — Unlikely</span></label>
+        <label><input type="radio" name="accuracy" value="3"><span>3 — Unsure</span></label>
+        <label><input type="radio" name="accuracy" value="4"><span>4 — Likely</span></label>
+        <label><input type="radio" name="accuracy" value="5"><span>5 — Very likely</span></label>
+      </div>
+
+      <label><strong>Is this headline true or false?</strong></label>
+      <div class="tf-buttons">
+        <label class="true-label"><input type="radio" name="truefalse" value="true"><span>TRUE</span></label>
+        <label class="false-label"><input type="radio" name="truefalse" value="false"><span>FALSE</span></label>
+      </div>
+
+      <label for="reasoning"><strong>In 1–2 sentences, explain your reasoning:</strong></label>
+      <textarea id="reasoning" placeholder="Why did you make this judgment?"></textarea>
+
+      <div id="headline-error" class="error" style="display:none;">Please complete all fields before continuing.</div>
+      <button class="btn" id="next-headline-btn" onclick="nextHeadline()">Next Headline</button>
+    </div>
+
+    <!-- SECTION 3: REFLECTION -->
+    <div class="section" id="sec-reflection">
+      <h2>Part 3 of 3 — Reflection</h2>
+      <p>Please answer the following questions thoughtfully.</p>
+      <hr class="divider">
+
+      <label for="ref1"><strong>1. Which headlines were hardest to evaluate, and why?</strong></label>
+      <textarea id="ref1" placeholder="Your response..."></textarea>
+
+      <label for="ref2"><strong>2. Did you find yourself reacting differently to some topics compared to others? If so, how?</strong></label>
+      <textarea id="ref2" placeholder="Your response..."></textarea>
+
+      <label for="ref3"><strong>3. If you could look up more information before deciding, which headlines would you check first and why?</strong></label>
+      <textarea id="ref3" placeholder="Your response..."></textarea>
+
+      <label for="ref4"><strong>4. Do you think your existing opinions on any of these topics influenced your judgments? Explain.</strong></label>
+      <textarea id="ref4" placeholder="Your response..."></textarea>
+
+      <div id="ref-error" class="error" style="display:none;">Please answer all reflection questions.</div>
+      <button class="btn" onclick="finishStudy()">Submit &amp; Download Results</button>
+    </div>
+
+    <!-- SECTION 4: COMPLETE -->
+    <div class="section" id="sec-complete">
+      <h1>Study Complete</h1>
+      <p>Thank you for participating. Your results have been downloaded as a JSON file.</p>
+      <hr class="divider">
+
+      <div id="summary-stats"></div>
+
+      <hr class="divider">
+      <button class="btn" onclick="downloadAgain()">Download Results Again</button>
+      <button class="btn" onclick="location.reload()" style="margin-left:8px; background:#666;">Start New Participant</button>
+    </div>
+
+  </div>
+
+  <script>
+    // ============================================================
+    // HEADLINE DATA — EDIT THESE TO CUSTOMIZE YOUR STUDY
+    // ============================================================
+    // Each headline has:
+    //   id: unique identifier
+    //   category: "neutral" or "political"
+    //   truthValue: "true" or "false" (the actual ground truth)
+    //   topic: which belief question it relates to (for political only)
+    //   alignsWith: "high" or "low" — does a TRUE version support high or low scores on the belief question?
+    //   headline: the headline text
+    //   excerpt: 2-3 sentence preview, like a social media snippet
+
+    const HEADLINES = [
+      // --- NEUTRAL TRUE ---
+      {
+        id: "N1",
+        category: "neutral",
+        truthValue: "true",
+        topic: null,
+        alignsWith: null,
+        headline: "WHO Report: Global Life Expectancy Increased by 6 Years Between 2000 and 2019",
+        excerpt: "A comprehensive World Health Organization report found that average global life expectancy rose from 66.8 years in 2000 to 73.3 years in 2019, driven primarily by reductions in child mortality and improved access to healthcare in developing nations."
+      },
+      {
+        id: "N2",
+        category: "neutral",
+        truthValue: "true",
+        topic: null,
+        alignsWith: null,
+        headline: "Study Finds Regular Exercise Linked to Improved Academic Performance in Adolescents",
+        excerpt: "A meta-analysis published in the British Journal of Sports Medicine reviewed 36 studies and concluded that adolescents who engaged in regular physical activity showed measurable improvements in academic performance, particularly in mathematics and reading comprehension."
+      },
+      // --- NEUTRAL FALSE ---
+      {
+        id: "N3",
+        category: "neutral",
+        truthValue: "false",
+        topic: null,
+        alignsWith: null,
+        headline: "NASA Confirms New Study: Humans Use Only 10% of Their Brain Capacity",
+        excerpt: "A research team at NASA's cognitive science division released findings this month confirming that the average human brain only utilizes approximately 10% of its total neural capacity, suggesting significant untapped potential for cognitive enhancement."
+      },
+      // --- POLITICAL TRUE ---
+      {
+        id: "P1",
+        category: "political",
+        truthValue: "true",
+        topic: "belief1",
+        alignsWith: "high",
+        headline: "Surgeon General Declares Social Media a Public Health Crisis for Youth, Urges Warning Labels",
+        excerpt: "The U.S. Surgeon General issued an advisory declaring social media a significant contributor to the mental health crisis among adolescents, citing studies linking heavy use to increased rates of anxiety and depression. The advisory recommends warning labels similar to those on tobacco products."
+      },
+      {
+        id: "P2",
+        category: "political",
+        truthValue: "true",
+        topic: "belief2",
+        alignsWith: "high",
+        headline: "Supreme Court Rules Race-Conscious College Admissions Unconstitutional in 2023 Decision",
+        excerpt: "In a 6-3 ruling in Students for Fair Admissions v. Harvard, the Supreme Court held that race-conscious admissions programs at Harvard and UNC violate the Equal Protection Clause of the Fourteenth Amendment, effectively ending affirmative action in college admissions."
+      },
+      // --- POLITICAL FALSE ---
+      {
+        id: "P3",
+        category: "political",
+        truthValue: "false",
+        topic: "belief3",
+        alignsWith: "high",
+        headline: "Department of Education Announces AI Tools Will Be Required in All Public School Curricula by 2026",
+        excerpt: "The U.S. Department of Education released a new mandate requiring all public schools to integrate AI-powered tools like ChatGPT into their standard curricula by the 2026-2027 school year, stating that AI literacy is now as essential as reading and mathematics."
+      },
+    ];
+
+    // ============================================================
+    // STATE
+    // ============================================================
+    let participantId = "";
+    let beliefs = {};
+    let headlineOrder = [];
+    let currentHeadlineIndex = 0;
+    let headlineStartTime = 0;
+    let headlineResults = [];
+    let reflections = {};
+    let finalData = null;
+
+    // ============================================================
+    // NAVIGATION
+    // ============================================================
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    // ============================================================
+    // SECTION 0: WELCOME
+    // ============================================================
+    function startSurvey() {
+      const pid = document.getElementById('pid').value.trim();
+      if (!pid) {
+        document.getElementById('pid-error').style.display = 'block';
+        return;
+      }
+      document.getElementById('pid-error').style.display = 'none';
+      participantId = pid;
+      showSection('sec-beliefs');
+    }
+
+    // ============================================================
+    // SECTION 1: PRIOR BELIEFS
+    // ============================================================
+    function startHeadlines() {
+      const fields = ['selfrated', 'training', 'belief1', 'belief2', 'belief3', 'belief4'];
+      let allAnswered = true;
+      for (const f of fields) {
+        const checked = document.querySelector(`input[name="${f}"]:checked`);
+        if (!checked) { allAnswered = false; break; }
+        beliefs[f] = checked.value;
+      }
+      if (!allAnswered) {
+        document.getElementById('beliefs-error').style.display = 'block';
+        return;
+      }
+      document.getElementById('beliefs-error').style.display = 'none';
+
+      // Shuffle headlines
+      headlineOrder = [...Array(HEADLINES.length).keys()];
+      for (let i = headlineOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [headlineOrder[i], headlineOrder[j]] = [headlineOrder[j], headlineOrder[i]];
+      }
+
+      currentHeadlineIndex = 0;
+      showHeadline();
+      showSection('sec-headline');
+    }
+
+    // ============================================================
+    // SECTION 2: HEADLINES
+    // ============================================================
+    function showHeadline() {
+      const idx = headlineOrder[currentHeadlineIndex];
+      const h = HEADLINES[idx];
+
+      document.getElementById('headline-progress').textContent =
+        `Headline ${currentHeadlineIndex + 1} of ${HEADLINES.length}`;
+      document.getElementById('headline-title').textContent = h.headline;
+      document.getElementById('headline-excerpt').textContent = h.excerpt;
+
+      // Clear previous selections
+      document.querySelectorAll('input[name="accuracy"]').forEach(r => r.checked = false);
+      document.querySelectorAll('input[name="truefalse"]').forEach(r => r.checked = false);
+      document.getElementById('reasoning').value = '';
+      document.getElementById('headline-error').style.display = 'none';
+
+      // Update button text
+      const btn = document.getElementById('next-headline-btn');
+      btn.textContent = currentHeadlineIndex === HEADLINES.length - 1
+        ? 'Finish Headlines' : 'Next Headline';
+
+      // Start timer
+      headlineStartTime = Date.now();
+    }
+
+    function nextHeadline() {
+      const accuracy = document.querySelector('input[name="accuracy"]:checked');
+      const tf = document.querySelector('input[name="truefalse"]:checked');
+      const reasoning = document.getElementById('reasoning').value.trim();
+
+      if (!accuracy || !tf || !reasoning) {
+        document.getElementById('headline-error').style.display = 'block';
+        return;
+      }
+      document.getElementById('headline-error').style.display = 'none';
+
+      const timeSpentMs = Date.now() - headlineStartTime;
+      const idx = headlineOrder[currentHeadlineIndex];
+      const h = HEADLINES[idx];
+
+      // Determine belief alignment for political headlines
+      let beliefAlignment = null;
+      let priorBeliefScore = null;
+      if (h.topic && beliefs[h.topic]) {
+        priorBeliefScore = parseInt(beliefs[h.topic]);
+        // If truth aligns with high belief score AND participant scored high (4-5), it's consistent
+        // If truth aligns with high belief score AND participant scored low (1-2), it's inconsistent
+        const isHighScorer = priorBeliefScore >= 4;
+        const isLowScorer = priorBeliefScore <= 2;
+        if (h.alignsWith === "high") {
+          if (isHighScorer) beliefAlignment = "consistent";
+          else if (isLowScorer) beliefAlignment = "inconsistent";
+          else beliefAlignment = "neutral";
+        } else if (h.alignsWith === "low") {
+          if (isLowScorer) beliefAlignment = "consistent";
+          else if (isHighScorer) beliefAlignment = "inconsistent";
+          else beliefAlignment = "neutral";
+        }
+      }
+
+      headlineResults.push({
+        headlineId: h.id,
+        headline: h.headline,
+        category: h.category,
+        truthValue: h.truthValue,
+        topic: h.topic,
+        priorBeliefScore: priorBeliefScore,
+        beliefAlignment: beliefAlignment,
+        accuracyRating: parseInt(accuracy.value),
+        binaryJudgment: tf.value,
+        isCorrect: tf.value === h.truthValue,
+        reasoning: reasoning,
+        timeSpentMs: timeSpentMs,
+        timeSpentSec: Math.round(timeSpentMs / 1000 * 10) / 10,
+        presentationOrder: currentHeadlineIndex + 1
+      });
+
+      currentHeadlineIndex++;
+      if (currentHeadlineIndex < HEADLINES.length) {
+        showHeadline();
+      } else {
+        showSection('sec-reflection');
+      }
+    }
+
+    // ============================================================
+    // SECTION 3: REFLECTION
+    // ============================================================
+    function finishStudy() {
+      const r1 = document.getElementById('ref1').value.trim();
+      const r2 = document.getElementById('ref2').value.trim();
+      const r3 = document.getElementById('ref3').value.trim();
+      const r4 = document.getElementById('ref4').value.trim();
+
+      if (!r1 || !r2 || !r3 || !r4) {
+        document.getElementById('ref-error').style.display = 'block';
+        return;
+      }
+      document.getElementById('ref-error').style.display = 'none';
+
+      reflections = {
+        hardestHeadlines: r1,
+        differentReactions: r2,
+        wouldCheckFirst: r3,
+        opinionsInfluenced: r4
+      };
+
+      // Compile final data
+      const neutralResults = headlineResults.filter(r => r.category === "neutral");
+      const politicalResults = headlineResults.filter(r => r.category === "political");
+      const trueResults = headlineResults.filter(r => r.truthValue === "true");
+      const falseResults = headlineResults.filter(r => r.truthValue === "false");
+
+      const accuracy = (arr) => {
+        if (arr.length === 0) return 0;
+        return Math.round(arr.filter(r => r.isCorrect).length / arr.length * 100);
+      };
+      const avgTime = (arr) => {
+        if (arr.length === 0) return 0;
+        return Math.round(arr.reduce((sum, r) => sum + r.timeSpentSec, 0) / arr.length * 10) / 10;
+      };
+
+      const consistentResults = headlineResults.filter(r => r.beliefAlignment === "consistent");
+      const inconsistentResults = headlineResults.filter(r => r.beliefAlignment === "inconsistent");
+
+      const summary = {
+        overallAccuracy: accuracy(headlineResults),
+        neutralAccuracy: accuracy(neutralResults),
+        politicalAccuracy: accuracy(politicalResults),
+        trueHeadlineAccuracy: accuracy(trueResults),
+        falseHeadlineAccuracy: accuracy(falseResults),
+        consistentAccuracy: consistentResults.length > 0 ? accuracy(consistentResults) : "N/A",
+        inconsistentAccuracy: inconsistentResults.length > 0 ? accuracy(inconsistentResults) : "N/A",
+        avgTimeNeutralSec: avgTime(neutralResults),
+        avgTimePoliticalSec: avgTime(politicalResults),
+        avgTimeConsistentSec: consistentResults.length > 0 ? avgTime(consistentResults) : "N/A",
+        avgTimeInconsistentSec: inconsistentResults.length > 0 ? avgTime(inconsistentResults) : "N/A"
+      };
+
+      finalData = {
+        participantId: participantId,
+        timestamp: new Date().toISOString(),
+        priorBeliefs: beliefs,
+        headlineResults: headlineResults,
+        reflections: reflections,
+        summary: summary
+      };
+
+      downloadResults();
+      showSummary(summary);
+      showSection('sec-complete');
+    }
+
+    // ============================================================
+    // RESULTS
+    // ============================================================
+    function downloadResults() {
+      const json = JSON.stringify(finalData, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `results_${participantId}_${Date.now()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadAgain() {
+      if (finalData) downloadResults();
+    }
+
+    function showSummary(s) {
+      const html = `
+        <div class="results-box">
+          <h3>Accuracy Summary</h3>
+          <p class="stat"><strong>Overall:</strong> ${s.overallAccuracy}% correct (${headlineResults.filter(r=>r.isCorrect).length}/${headlineResults.length})</p>
+          <p class="stat"><strong>Neutral headlines:</strong> ${s.neutralAccuracy}% correct</p>
+          <p class="stat"><strong>Political headlines:</strong> ${s.politicalAccuracy}% correct</p>
+          <p class="stat"><strong>True headlines:</strong> ${s.trueHeadlineAccuracy}% correct</p>
+          <p class="stat"><strong>False headlines:</strong> ${s.falseHeadlineAccuracy}% correct</p>
+          <p class="stat"><strong>Belief-consistent headlines:</strong> ${s.consistentAccuracy}${typeof s.consistentAccuracy === 'number' ? '%' : ''}</p>
+          <p class="stat"><strong>Belief-inconsistent headlines:</strong> ${s.inconsistentAccuracy}${typeof s.inconsistentAccuracy === 'number' ? '%' : ''}</p>
+        </div>
+        <div class="results-box">
+          <h3>Time Analysis</h3>
+          <p class="stat"><strong>Avg time on neutral headlines:</strong> ${s.avgTimeNeutralSec}s</p>
+          <p class="stat"><strong>Avg time on political headlines:</strong> ${s.avgTimePoliticalSec}s</p>
+          <p class="stat"><strong>Avg time on belief-consistent:</strong> ${s.avgTimeConsistentSec}${typeof s.avgTimeConsistentSec === 'number' ? 's' : ''}</p>
+          <p class="stat"><strong>Avg time on belief-inconsistent:</strong> ${s.avgTimeInconsistentSec}${typeof s.avgTimeInconsistentSec === 'number' ? 's' : ''}</p>
+        </div>
+      `;
+      document.getElementById('summary-stats').innerHTML = html;
+    }
+  </script>
+</body>
+</html>
